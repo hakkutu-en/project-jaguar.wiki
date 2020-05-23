@@ -4,12 +4,12 @@
 
 # Table of Contents
 
-* [**Home**](https://github.com/yml/project-jaguar/wiki)
-* **Setup**
+* [Home](https://github.com/yml/project-jaguar/wiki)
+* Setup
   * [Hardware](https://github.com/ymkl/project-jaguar/wiki/Hardware)
   * [Installing](https://github.com/ymkl/project-jaguar/wiki/Installing)
-* **Running and Configuration**
+* Running and Configuration
   * [Home as a Command](https://github.com/ymkl/project-jaguar/wiki/command)
   * [Home as a Service](https://github.com/ymkl/project-jaguar/wiki/service)
-* **External Resources**
+* External Resources
   * I will get some resources in here that you can use and so forth
