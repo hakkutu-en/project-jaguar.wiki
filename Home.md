@@ -6,7 +6,7 @@
 
 * [Home](https://github.com/yml/project-jaguar/wiki)
 * Setup
-  * [Hardware](https://github.com/ymkl/project-jaguar/wiki/hardware)
+  * [Prerequisites](https://github.com/ymkl/project-jaguar/wiki/prerequisites)
   * [Installing](https://github.com/ymkl/project-jaguar/wiki/installing)
 * Running and Configuration
   * [Home as a Command](https://github.com/ymkl/project-jaguar/wiki/command)
