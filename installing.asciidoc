@@ -1,0 +1,11 @@
+Confirm that `docker` installed installed successfully.
+
+``` bash
+docker --version
+docker run hello-world
+*...omitted output...*
+*Hello from Docker!*
+*This message shows that your installation appears to be working correctly.*
+*...omitted output...*
+```
+
