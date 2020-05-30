@@ -3,7 +3,7 @@
 
 `project-jaguar` is a featureful home monitoring solution that is packed with massive customization. With that being said, if you can run docker on the hardware and/or operating system, you are most likely to have a operational solution.
 
-## Docker Engine Overview
+== Docker Engine Overview
 
 `Docker Engine` is available on a variety of Linux platforms, macOS and Windows 10 through Docker Desktop, and as a static binary installation. For all intents and purposes, the setup will assume that you have one of the following `Ubuntu` Linux distribution releases installed; `Eoan 19.10`, `Bionic 18.04 (LTS)` and `Xenial 16.04 (LTS)` `-->` Debian based distributions such as `KDE Neon 5.18` should suffice.
 
@@ -23,7 +23,7 @@ sudo apt-get remove docker docker-engine docker.io containerd runc
 
 docker docs has https://docs.docker.com/engine/[more information] on this.
 
-## Docker Compose Overview
+== Docker Compose Overview
 
 `Docker Compose` is a tool for defining and running multi-container Docker applications. With `Compose`, you use a YAML file to configure your application’s services. Then, with a single command, you create and start all the services from your configuration. `Compose` works in all environments: production, staging, development, testing, as well as CI workflows.
 

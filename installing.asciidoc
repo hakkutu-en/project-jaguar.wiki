@@ -1,11 +1,89 @@
-Confirm that `docker` installed installed successfully.
+= Installation
+:toc: preamble
+
+`project-jaguar` depends heavily on `docker` and `docker-compose` to work. As a result, you need to have a working installation of both binaries with `sudo` rights on your host(s).
+
+== Installing docker on Ubuntu
+
+Check if you have sudo rights.
+
+``` bash
+sudo -v
+```
+
+You can install `docker` in different methods, but for sake of simplicity - we are going to set up the repository for the installation. If you need to poke around the other methods, visit https://docs.docker.com/engine/install/[docker-install].
+
+Update `apt` package index and install needed packages.
+
+``` bash
+sudo apt-get update -y
+sudo apt-get install apt-transport-https \
+    ca-certificates \
+    curl \
+    gnupg-agent \
+    software-properties-common
+```
+
+Add the https://gnupg.org/[GPG] key.
+
+``` bash
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
+```
+
+Verify the imported key with `9DC8 5822 9FC7 DD38 854A  E2D8 8D81 803C 0EBF CD88`.
+
+``` bash
+sudo apt-key fingerprint 0EBFCD88
+```
+
+Finally, add the `docker` repo.
+
+``` bash
+sudo add-apt-repository \
+   "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
+```
+
+Update packge index and install the bad boy.
+
+``` bash
+sudo apt-get update -y
+sudo apt-get install docker-ce docker-ce-cli containerd.io -y
+```
+
+ping pong that bad boy.
 
 ``` bash
 docker --version
 docker run hello-world
-*...omitted output...*
-*Hello from Docker!*
-*This message shows that your installation appears to be working correctly.*
-*...omitted output...*
+```
+
+== Installing docker-compose on ubuntu
+
+Before installing `docker-compose`, please ensure that https://github.com/ymkl/project-jaguar/wiki/installing#installing-docker-on-ubuntu[docker] is installed. For extra nuggets wrt `docker-compose`, see https://docs.docker.com/compose/install/[here].
+
+Download the current stable release and ship it to your `PATH`.
+
+``` bash
+sudo curl -L "https://github.com/docker/compose/releases/download/1.25.5/docker-compose-$(uname -s)-$(uname -m)" \
+     -o /usr/local/bin/docker-compose
+```
+
+Ensure that the correct level of permission is applied to the binary.
+
+``` bash
+sudo chmod +x /usr/local/bin/docker-compose
+```
+
+Optionally, enable bash completion for `docker-compose` and/or for https://docs.docker.com/compose/completion/#zsh[ZSH here].
+
+``` bash
+sudo curl -L https://raw.githubusercontent.com/docker/compose/1.25.5/contrib/completion/bash/docker-compose \
+    -o /etc/bash_completion.d/docker-compose
+```
+
+ping pong your `docker-compose` installation.
+
+``` bash
+docker-compose --version
 ```
 
