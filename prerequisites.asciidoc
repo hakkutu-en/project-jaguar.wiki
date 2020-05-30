@@ -27,6 +27,6 @@ docker docs has https://docs.docker.com/engine/[more information] on this.
 
 `Docker Compose` is a tool for defining and running multi-container Docker applications. With `Compose`, you use a YAML file to configure your application’s services. Then, with a single command, you create and start all the services from your configuration. `Compose` works in all environments: production, staging, development, testing, as well as CI workflows.
 
-`Docker Compose` relies on https://github.com/ymkl/project-jaguar/wiki/prerequisites#docker-engine-overview[Docker Engine] for any meaningful work, so make sure you have `Docker Engine` installed either locally or remote, depending on your setupi you chose to go with.
+`Docker Compose` relies on https://github.com/ymkl/project-jaguar/wiki/prerequisites#docker-engine-overview[Docker Engine] for any meaningful work, so make sure you have `Docker Engine` installed either locally or remote, depending on your setup you chose to go with.
 
 Visit https://docs.docker.com/compose/[Docker Compose] for more thorough information on the subject.
