@@ -1,0 +1,222 @@
+= Home as a Command
+:toc: preamble
+
+If you want to run the containers as in separate executions and control each function independently, this solution is best fit for such purposes.
+
+== Installing Prometheus on docker
+
+Created in 2012 at https://soundcloud.com/[SoundCloud], https://github.com/prometheus[Prometheus] is a monitoring system and time series database. The official docker image for Promeetheus is located https://hub.docker.com/r/prom/prometheus[here].
+
+=== Configure Prometheus for docker
+
+Create a `data` directory for Prometheus.
+
+``` bash
+mkdir -p /data/prometheus
+```
+
+The container will make use a `prometheus.yml` config file so that you can add targets that you want to monitor.
+
+Clone the project repo and change to the directory.
+
+``` bash
+git clone https://github.com/ymkl/project-jaguar.git
+cd project-jaguar
+Prometheus exporter for hardware and OS metrics exposed by *NIX kernels, written in Go with pluggable metric collectors.```
+
+The container will make use a `prometheus.yml` config file so that you can add targets that you want to monitor. For the time being, Prometheus will only monitor itself.
+
+``` bash
+cat prometheus
+  global:
+  scrape_interval: 15s
+  scrape_timeout: 15s
+  evaluation_interval: 15s
+ 
+  scrape_configs:
+    - job_name: prometheus
+      scrape_interval: 5s
+      static_configs:
+        - targets:
+          - localhost:9090
+```
+
+Ensure that there is no service listening on port `8080`
+
+``` bash
+ss -tulpn | grep 8080
+```
+
+=== Running Prometheus container
+
+Start Prometheus on docker.
+
+``` bash
+docker run -d --name prometheus -p 8080:9090 -v ./prometheus.yml:/etc/prometheus/prometheus.yml \
+  -v /data/prometheus prom/prometheus \
+  --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus/data
+```
+
+*Here is an explanation of all the parameters provided in this command.*
+
+* `-d` - stands for **detached** mode, the container will run in the background.
+* `--name` - the name of the container at runtime.
+* `-p` - stands for **port**, this is the port mapping of the internal container environment with local port bind given as `<local port>:<container port>`
+* `-v` - stands for **volume**, and is related to volume mapping which consists in mapping directories or files on your local system to directories in the container.
+* `--config.file` - the configuration file to be used by Prometheus container.
+* `--storage.tsdb.path` - the location where Prometheus is gonna store its data.
+
+Confirm that the container is running.
+
+``` bash
+docker container ls -a
+```
+
+If you encounter any issues, best to look at the logs, maybe the port is already used.
+
+``` bash
+docker container logs -f --since 10m <container id>
+```
+
+After these couple of steps have been completed and you have verified that your container is running, you may head over to http://localhost:8080 to access Prometheus Web UI.
+
+== Installing Node Exporter on docker
+
+https://github.com/prometheus/node_exporter[Prometheus exporter] is used for hardware and OS metrics exposed by *NIX kernels, written in Go with pluggable metric collectors. The official docker image for Promeetheus is located https://hub.docker.com/r/prom/node-exporter[here].
+
+=== Configure Node Exporter for docker
+
+Node Exporter doesn't have any dedicated config file, but relies on flags that are provided to the command line to enable or disable collectors. By default, all of them are enabled and to play around with the collectors, check the https://github.com/prometheus/node_exporter[GitHub] repo for more nuggets.
+
+Before node_exporter run, confirm that port `9100` is not used.
+
+``` bash
+ss -tulpn | grep 9100
+```
+
+=== Running Node Exporter container
+
+Simply, run the ff command.
+
+``` bash
+docker run -d --name node_exporter -p 9100:9100 -v /proc:/host/proc:ro \
+  -v /sys:/host/sys:ro -v /:/rootfs:ro prom/node-exporter:latest \
+  --path.procfs=/host/proc --path.sysfs=/host/sys
+  --collector.filesystem.ignored-mount-points "^/(sys|proc|dev|host|etc|rootfs/var/lib/docker/containers|rootfs/var/lib/docker/overlay2|rootfs/run/docker/netns|rootfs/var/lib/docker/aufs)($$|/)"
+```
+
+*Here are the details of the flags provided to this command.*
+
+* `-d` -  stands for **detached** mode, the container will run in the background.
+* `--name` - the name of the container at runtime.
+* `-p` - as the node exporter runs on port 9100, we are going to expose this port to Prometheus.
+* `-v` - the host filesystem (the machine you are monitoring) is mapped to a folder in the Docker image.
+* `--path.procfs` - proc file sys mapping that node-exporter will make use of.
+* `--path.sysfs` - sys file  sys mapping with the container.
+* `collector.filesystem.ignored-mount-points` - exclusions filesystem that won't be collected.
+
+Verify that node exporter is running using a `curl`.
+
+``` bash
+curl http://localhost:9100/metrics
+node_scrape_collector_success{collector="arp"} 1
+node_scrape_collector_success{collector="bcache"} 1
+node_scrape_collector_success{collector="bonding"} 1
+node_scrape_collector_success{collector="conntrack"} 1
+node_scrape_collector_success{collector="cpu"} 1
+...
+```
+
+As another option, check if you're actually scrapping the metrics from your node.
+
+``` bash
+curl http://localhost:9100/metrics | grep uname
+node_uname_info{domainname="(none)",machine="x86_64",nodename="narcolepsy",release="4.15.0-42-generic",sysname="Linux",version="#45-Ubuntu SMP Thu Nov 15 19:32:57 UTC 2018"}
+```
+
+== Installing CAdvisor on docker
+
+https://github.com/google/cadvisor[cAdvisor] (short for container Advisor) analyzes and exposes resource usage and performance data from running containers. The official docker image for cAdvisor is located https://registry.hub.docker.com/r/google/cadvisor[here].
+
+=== Running cAdvisor container
+
+Push an instance of `cAdvisor` with the ff.
+
+``` bash
+docker run -d --name cadvisor -p 8081:8080 google/cadvisor \
+  -v /:/rootfs:ro -v /var/run:/var/run:rw -v /sys:/sys:ro -v /var/lib/docker/:/var/lib/docker:ro
+```
+
+*Here are the details of the flags provided to this command.*
+
+* `-d` -  stands for **detached** mode, the container will run in the background.
+* `--name` - the name of the container at runtime.
+* `-p` - as cadvisor runs on port 8081, we are going to expose this port.
+* `-v` - a number of volumes that vAdvisor relies on.
+
+== Bind Prometheus to Node Exporter and CAdvisor
+
+Now that the Node Exporter, cAdvisor and Prometheus are running separately, it is time to bind Prometheus to both services to start storing our metrics and monitoring.
+
+Take a peak at the `prometheus.yml` file, and append the below lines:
+
+``` bash
+cat prometheus
+  global:
+  scrape_interval: 15s
+  scrape_timeout: 15s
+  evaluation_interval: 15s
+
+  scrape_configs:
+    - job_name: prometheus
+      scrape_interval: 5s
+      static_configs:
+        - targets:
+            - localhost:9090
+
+    - job_name: nodes
+      scrape_interval: 5s
+      static_configs:
+        - targets:
+          - localhost:9100
+ 
+    - job_name: cadvisor
+      scrape_interval: 5s
+      static_configs:
+        - targets:
+          - localhost:8081
+```
+
+Check `PID` of your Prometheus server.
+
+``` bash
+ps aux | grep prometheus
+```
+
+Send a SIGHUP signal to this process for the configuration to restart.
+
+``` bash
+sudo kill -HUP <pid>
+```
+
+== Installing Grafana on docker
+
+https://github.com/grafana/grafana[Grafana] allows you to query, visualize, alert on and understand your metrics no matter where they are stored. The official docker image for Grafana is located https://hub.docker.com/r/grafana/grafana[here].
+
+Run docker container for `Grafana`.
+
+``` bash
+docker run -d --name grafana -p 8082:3000 grafana/grafana \
+  -v /data/grafana:/var/lib/grafana -v /data/grafana/plugins:/var/lib/grafana/plugins
+```
+
+Head over to Grafana URL to check if all is well within the land.
+
+```bash
+curl http://localhost:8082
+```
+
+=== Add Prometheus as a Data Source
+
+=== Import a Dashboard
+
