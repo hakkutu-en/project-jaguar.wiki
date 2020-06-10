@@ -22,23 +22,22 @@ Clone the project repo and change to the directory.
 ``` bash
 git clone https://github.com/ymkl/project-jaguar.git
 cd project-jaguar
-Prometheus exporter for hardware and OS metrics exposed by *NIX kernels, written in Go with pluggable metric collectors.```
+```
 
 The container will make use a `prometheus.yml` config file so that you can add targets that you want to monitor. For the time being, Prometheus will only monitor itself.
 
-``` bash
-cat prometheus
-  global:
-  scrape_interval: 15s
-  scrape_timeout: 15s
-  evaluation_interval: 15s
+``` yaml
+global:
+scrape_interval: 15s
+scrape_timeout: 15s
+evaluation_interval: 15s
  
-  scrape_configs:
-    - job_name: prometheus
-      scrape_interval: 5s
-      static_configs:
-        - targets:
-          - localhost:9090
+scrape_configs:
+  - job_name: prometheus
+    scrape_interval: 5s
+    static_configs:
+      - targets:
+        - localhost:9090
 ```
 
 Ensure that there is no service listening on port `8080`
@@ -82,7 +81,7 @@ After these couple of steps have been completed and you have verified that your 
 
 == Installing Node Exporter on docker
 
-https://github.com/prometheus/node_exporter[Prometheus exporter] is used for hardware and OS metrics exposed by *NIX kernels, written in Go with pluggable metric collectors. The official docker image for Promeetheus is located https://hub.docker.com/r/prom/node-exporter[here].
+https://github.com/prometheus/node_exporter[Prometheus exporter] is used for hardware and OS metrics exposed by *NIX kernels, written in Go with pluggable metric collectors. The official docker image for Node Exporter is located https://hub.docker.com/r/prom/node-exporter[here].
 
 === Configure Node Exporter for docker
 
@@ -119,22 +118,22 @@ Verify that node exporter is running using a `curl`.
 
 ``` bash
 curl http://localhost:9100/metrics
-node_scrape_collector_success{collector="arp"} 1
-node_scrape_collector_success{collector="bcache"} 1
-node_scrape_collector_success{collector="bonding"} 1
-node_scrape_collector_success{collector="conntrack"} 1
-node_scrape_collector_success{collector="cpu"} 1
-...
+  node_scrape_collector_success{collector="arp"} 1
+  node_scrape_collector_success{collector="bcache"} 1
+  node_scrape_collector_success{collector="bonding"} 1
+  node_scrape_collector_success{collector="conntrack"} 1
+  node_scrape_collector_success{collector="cpu"} 1
+  ...
 ```
 
-As another option, check if you're actually scrapping the metrics from your node.
+As another option, check if you're actually scrapping the metrics from your intended node.
 
 ``` bash
 curl http://localhost:9100/metrics | grep uname
 node_uname_info{domainname="(none)",machine="x86_64",nodename="narcolepsy",release="4.15.0-42-generic",sysname="Linux",version="#45-Ubuntu SMP Thu Nov 15 19:32:57 UTC 2018"}
 ```
 
-== Installing CAdvisor on docker
+== Installing cAdvisor on docker
 
 https://github.com/google/cadvisor[cAdvisor] (short for container Advisor) analyzes and exposes resource usage and performance data from running containers. The official docker image for cAdvisor is located https://registry.hub.docker.com/r/google/cadvisor[here].
 
@@ -154,37 +153,36 @@ docker run -d --name cadvisor -p 8081:8080 google/cadvisor \
 * `-p` - as cadvisor runs on port 8081, we are going to expose this port.
 * `-v` - a number of volumes that vAdvisor relies on.
 
-== Bind Prometheus to Node Exporter and CAdvisor
+== Bind Prometheus to Node Exporter and cAdvisor
 
-Now that the Node Exporter, cAdvisor and Prometheus are running separately, it is time to bind Prometheus to both services to start storing our metrics and monitoring.
+Now that the Node Exporter, cAdvisor and Prometheus are running independently, it is time to bind Prometheus to both services to start storing our metrics and monitoring.
 
 Take a peak at the `prometheus.yml` file, and append the below lines:
 
-``` bash
-cat prometheus
-  global:
-  scrape_interval: 15s
-  scrape_timeout: 15s
-  evaluation_interval: 15s
+``` yaml
+global:
+scrape_interval: 15s
+scrape_timeout: 15s
+evaluation_interval: 15s
 
-  scrape_configs:
-    - job_name: prometheus
-      scrape_interval: 5s
-      static_configs:
-        - targets:
-            - localhost:9090
+scrape_configs:
+  - job_name: prometheus
+    scrape_interval: 5s
+    static_configs:
+      - targets:
+          - localhost:9090
 
-    - job_name: nodes
-      scrape_interval: 5s
-      static_configs:
-        - targets:
-          - localhost:9100
+  - job_name: nodes
+    scrape_interval: 5s
+    static_configs:
+      - targets:
+        - localhost:9100
  
-    - job_name: cadvisor
-      scrape_interval: 5s
-      static_configs:
-        - targets:
-          - localhost:8081
+  - job_name: cadvisor
+    scrape_interval: 5s
+    static_configs:
+      - targets:
+        - localhost:8081
 ```
 
 Check `PID` of your Prometheus server.
