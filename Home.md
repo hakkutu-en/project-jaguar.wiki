@@ -11,5 +11,7 @@
 * Running and Configuration
   * [Home as a Command](https://github.com/ymkl/project-jaguar/wiki/command)
   * [Home as a Service](https://github.com/ymkl/project-jaguar/wiki/service)
-* External Resources
-  * I will get some resources in here that you can use and so forth
+* Going Further
+  * [Add Prometheus as a Data Source](https://github.com/ymkl/project-jaguar/wiki/datasource)
+  * [Import a Dashboard](https://github.com/ymkl/project-jaguar/wiki/dashboard)
+  * [Extras...](https://github.com/ymkl/project-jaguar/wiki/extras)
