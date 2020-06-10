@@ -1,4 +1,150 @@
 = Home as a Service
 :toc: preamble
 
+This solution is the recommended way to run the home monitoring solution. It enables you couple the containers needed into a single service for easier control and visibility.
 
+== Prepare apps for deployment
+
+The deployment is a multi-container service, and depends on a number of images. Luckily, all the files needed for this purpose have been configured for you but are completely customizeable to your needs.
+
+Clone the project repo and change to the directory.
+
+``` bash
+git clone https://github.com/ymkl/project-jaguar.git
+cd project-jaguar
+```
+
+In this setup, we will make use of `docker-compose`, check the if the config doesn't have any errors.
+
+``` bash
+docker-copose config
+```
+
+Observe all the apps defined in the `docker-compose.yml` file.
+
+``` bash
+cat docker-compose.yml
+  version: '3'
+  services:
+  ...
+```
+
+=== Prep of Prometheus
+
+Ensure that `prometheus.yml` file is present.
+
+``` bash
+cat prometheus.yml
+```
+
+Ensure that there is no service listening on port `8080`
+
+``` bash
+ss -tulpn | grep 8080
+```
+
+=== Prep of Node Exporter
+
+Confirm that port `9100` is not used.
+
+``` bash
+ss -tulpn | grep 9100
+```
+
+=== Prep of cAdvisor
+
+Check no process is running port `8081`.
+
+``` bash
+ss -tulpn | grep 9100
+```
+
+=== Prep of Grafana
+
+Is port `8082` not used?
+
+``` bash
+ss -tulpn | grep 8082
+```
+
+== Definition of services in Compose file
+
+View the `docker-compose.yml` for all services defined.
+
+``` yaml
+version: '3'
+services:
+  prometheus:
+    image: prom/prometheus:latest
+  ...
+  cadvisor:
+    image: google/cadvisor:latest
+    container_name: cadvisor
+    deploy:
+      mode: global
+  ...
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    deploy:
+      mode: global
+    restart: unless-stopped
+    ports:
+      - 9100:9100
+  ...
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    volumes:
+    - grafana_data:/var/lib/grafana
+    - grafana_plugins:/var/lib/grafana/plugins
+    - ./certs:/etc/ssl/cert/
+    ...
+    depends_on:
+      - prometheus
+      - cadvisor
+      - node-exporter
+  nginx:
+    image: nginx:latest
+    container_name: reverse_proxy
+    restart: unless-stopped
+    ...
+
+volumes:
+  data:
+  grafana_data:
+  grafana_plugins:
+```
+
+=== prometheus service
+
+The `prometheus` service uses an image pulled from `DockerHub` and passes the configuration file mounted from the the volume to the container during start up. It then binds the container and host machine to the exposed port, `8080`. This container depends on `cadvisor` and `node-exporter` and won't start until both services are up and running.
+
+=== cadvisor service
+
+The `cadvisor` service uses an image pulled from `DockerHub` and there will exactly be one container for this service. It mounts `/`, `/sys` and `/var/lib/docker` readonly so that the service only extract info about the node while mounting `/var/run` read-write so that the container may run successfully with it's dependencies. Lastly, it exposes port `8081` and the container will only restart when either they crash or after a reboot.
+
+=== node-exporter service
+
+The `node-exporter` service uses an image pulled from `DockerHub` and there will exactly be one container for this service running. It uses the mounted list of volumes and ignores the exclusion list specified with `--collector.filesystem.ignored-mount-points` while exposing port `9100`. Note, container will only restart when it crash or it is being rebooted.
+
+=== grafana service
+
+The `grafana` service uses an image from `DockerHub` and exposes port `8082`. It mounts the `certs` directory along with the Grafana Plugins and Data directories and will only start when services `prometheus`, `cadvisor` and `node-exporter` have successfully started and are running. This service is secured with `SSL` and make use of the certs available from the `certs` mount point.
+
+== Build and run your solution with Compose
+
+From project direcotry, start up your app.
+
+``` bash
+docker-compose up
+```
+
+If you make any changes to the configuration, run the following to make them effective.
+
+``` bash
+docker-compose down
+docker-compose up --force-recreate
+```
+
+Enter http://localhost:8082/ in a browser to see the application running.
