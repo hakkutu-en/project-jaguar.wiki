@@ -201,6 +201,9 @@ sudo kill -HUP <pid>
 
 https://github.com/grafana/grafana[Grafana] allows you to query, visualize, alert on and understand your metrics no matter where they are stored. The official docker image for Grafana is located https://hub.docker.com/r/grafana/grafana[here].
 
+
+=== Running Grafana container
+
 Run docker container for `Grafana`.
 
 ``` bash
@@ -213,8 +216,3 @@ Head over to Grafana URL to check if all is well within the land.
 ```bash
 curl http://localhost:8082
 ```
-
-=== Add Prometheus as a Data Source
-
-=== Import a Dashboard
-
