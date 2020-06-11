@@ -134,7 +134,7 @@ The `grafana` service uses an image from `DockerHub` and exposes port `8082`. It
 
 == Build and run your solution with Compose
 
-From project direcotry, start up your app.
+From project root directory, start up your app.
 
 ``` bash
 docker-compose up
