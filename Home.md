@@ -4,7 +4,7 @@
 
 # Table of Contents
 
-* [Home](https://github.com/yml/project-jaguar/wiki)
+* [Home](https://github.com/ymkl/project-jaguar/wiki)
 * Setup
   * [Prerequisites](https://github.com/ymkl/project-jaguar/wiki/prerequisites)
   * [Installing](https://github.com/ymkl/project-jaguar/wiki/installing)
