@@ -35,4 +35,6 @@ Visit https://docs.docker.com/compose/[Docker Compose] for more thorough informa
 
 `OpenSSL` is a versatile command line tool that can be used for a large variety of tasks related to Public Key Infrastructure (`PKI`) and `HTTPS` (HTTP over TLS).
 
-If you have a box sitting with a hosting provider, you might find that they already have HTTPS built-in, or if you have a server that you have access to and your setup will be Internet facing, you are free to use a solution such as https://certbot.eff.org/[Certbot]. For all intents and purposes, we are going use `openssl` to generate our self-signed certificate and key. For a complete `openssl` essential guide, visit https://www.digitalocean.com/community/tutorials/openssl-essentials-working-with-ssl-certificates-private-keys-and-csrs#generating-ssl-certificates[OpenSSL Essentials: Working with SSL Certificates, Private Keys and CSRs].
+If you have a box sitting with a hosting provider, you might find that they already have HTTPS built-in, or if you have a server that you have access to and your setup will be Internet facing, you are free to use a solution such as https://certbot.eff.org/[Certbot]. For all intents and purposes, we are going use `openssl` to generate our self-signed certificate and key.
+
+For a complete `openssl` essential guide, visit https://www.digitalocean.com/community/tutorials/openssl-essentials-working-with-ssl-certificates-private-keys-and-csrs#generating-ssl-certificates[OpenSSL Essentials: Working with SSL Certificates, Private Keys and CSRs].
