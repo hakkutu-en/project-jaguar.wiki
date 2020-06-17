@@ -87,3 +87,30 @@ ping pong your `docker-compose` installation.
 docker-compose --version
 ```
 
+== Generate a Self-Signed Certificate
+
+Verify if `openssl` is installed by checking the currently running vesion.
+
+``` bash
+openssl version -a
+```
+
+Create a 2048-bit private key, `home.key`, and a self-signed certificate, `home.crt`. Please follow through and ensure that `Common Name` is your server's `FQDN`.
+
+``` bash
+openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout home.key -out home.crt
+```
+
+*Above man page for little extra insight.*
+
+* `openssl` - the actual command line tool.
+* `req` - subcommand specifies that we want to use X.509 CSR mngmt. `X.509` is a `PKI` standard that SSL and TLS adheres to for its key and certificate management.
+* `-x509` - modifies the previous subcommand by telling the utility that we want to make a self-signed certificate instead of generating a certificate signing request, as would normally happen.
+* `-nodes` - tells `openssl` to skip the option to secure our certificate with a passphrase.
+* `-days` - sets the length of time that the certificate will be considered valid in days.
+* `-newkey` - specify that we want to generate a new cert and a `RSA` key that is 2048 bits long at the same time.
+* `-keyout` - where to place the generated private key file.
+* `-out` - where to place the certificate.
+
+Please keep these 2 files safe for later.
